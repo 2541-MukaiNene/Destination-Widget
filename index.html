@@ -1,1 +1,778 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destination Widget</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --border: #d9e0ea;
+      --text: #1f2937;
+      --sub: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 12px;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #f9fbff;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.5;
+    }
+
+    .section {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--sub);
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fff;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #eef2ff;
+      color: #1e40af;
+    }
+
+    .btn-secondary:hover {
+      background: #dbeafe;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+      color: var(--danger-hover);
+    }
+
+    .status {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--sub);
+      margin-top: 8px;
+      word-break: break-word;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .status.warn {
+      color: var(--warn);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .place-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .muted {
+      color: var(--sub);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .meta {
+      display: grid;
+      gap: 4px;
+      margin: 8px 0 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .mode-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fcfdff;
+    }
+
+    .mode-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .mode-note {
+      font-size: 12px;
+      color: var(--sub);
+    }
+
+    .empty {
+      font-size: 14px;
+      color: var(--sub);
+      text-align: center;
+      padding: 22px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: #fbfcfe;
+    }
+
+    .small {
+      font-size: 11px;
+      color: var(--sub);
+      line-height: 1.6;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    a.inline-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    a.inline-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="widget">
+    <header class="header">
+      <h1 class="title">Destination Widget</h1>
+      <p class="subtitle">
+        よく行く目的地を最大3件まで保存し、現在地からすぐにGoogle Maps経路を開く小さなウィジェット風アプリです。
+      </p>
+      <div id="locationStatus" class="status">現在地をまだ取得していません。</div>
+      <div class="top-actions">
+        <button id="getLocationBtn" class="btn-secondary" type="button">現在地を取得</button>
+        <button id="refreshBtn" class="btn-secondary" type="button">表示を更新</button>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="field">
+        <label class="label" for="placeName">表示名（任意）</label>
+        <input id="placeName" type="text" placeholder="例：学校、駅、スーパー" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="mapUrl">Google Maps共有URL（必須）</label>
+        <input id="mapUrl" type="url" placeholder="https://maps.app.goo.gl/... または https://www.google.com/maps/..." />
+      </div>
+
+      <div class="row">
+        <button id="addBtn" class="btn-primary" type="button">目的地を追加</button>
+      </div>
+
+      <div class="status">
+        ※ GitHub Pages + localStorage構成のため、正確な所要時間・料金の自動取得はしていません。<br>
+        代わりに、現在地からの経路を <strong>徒歩 / 公共交通 / 車</strong> で即座に開けます。
+      </div>
+    </section>
+
+    <section class="section">
+      <div id="list" class="list"></div>
+    </section>
+
+    <section class="section">
+      <div class="small">
+        保存先：localStorage<br>
+        公開先：GitHub Pages想定<br>
+        位置情報が使えない場合は、Google Mapsの経路ボタンだけが一部使いにくくなります。
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "destination-widget-data-v1";
+    const MAX_DESTINATIONS = 3;
+
+    let currentLocation = null;
+
+    const placeNameInput = document.getElementById("placeName");
+    const mapUrlInput = document.getElementById("mapUrl");
+    const addBtn = document.getElementById("addBtn");
+    const listEl = document.getElementById("list");
+    const locationStatusEl = document.getElementById("locationStatus");
+    const getLocationBtn = document.getElementById("getLocationBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return { destinations: [] };
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.destinations)) {
+          return { destinations: [] };
+        }
+        return parsed;
+      } catch (error) {
+        console.error("loadData error:", error);
+        return { destinations: [] };
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function isGoogleMapsUrl(url) {
+      try {
+        const u = new URL(url);
+        return (
+          u.hostname.includes("google.com") ||
+          u.hostname.includes("maps.app.goo.gl") ||
+          u.hostname.includes("goo.gl")
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    function formatDateTime(isoString) {
+      if (!isoString) return "未更新";
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return "未更新";
+      return d.toLocaleString("ja-JP");
+    }
+
+    function formatDistanceKm(km) {
+      if (km == null || Number.isNaN(km)) return "不明";
+      if (km < 1) {
+        return `${Math.round(km * 1000)}m`;
+      }
+      return `${km.toFixed(1)}km`;
+    }
+
+    function estimateWalkingMinutesFromStraightDistance(km) {
+      if (km == null || Number.isNaN(km)) return null;
+      return Math.max(1, Math.round((km / 4.8) * 60));
+    }
+
+    function estimateDrivingMinutesFromStraightDistance(km) {
+      if (km == null || Number.isNaN(km)) return null;
+      return Math.max(1, Math.round((km / 25) * 60));
+    }
+
+    function decodeMapLikeText(text) {
+      try {
+        return decodeURIComponent(text.replace(/\+/g, " "));
+      } catch {
+        return text;
+      }
+    }
+
+    function guessNameFromUrl(url) {
+      try {
+        const u = new URL(url);
+
+        const q = u.searchParams.get("q");
+        if (q) return decodeMapLikeText(q);
+
+        const query = u.searchParams.get("query");
+        if (query) return decodeMapLikeText(query);
+
+        const destination = u.searchParams.get("destination");
+        if (destination) return decodeMapLikeText(destination);
+
+        const path = u.pathname;
+        const placeMatch = path.match(/\/place\/([^/]+)/);
+        if (placeMatch && placeMatch[1]) {
+          return decodeMapLikeText(placeMatch[1]).replace(/\//g, " ");
+        }
+
+        const atMatch = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+        if (atMatch) {
+          return `目的地 (${Number(atMatch[1]).toFixed(4)}, ${Number(atMatch[2]).toFixed(4)})`;
+        }
+
+        return "未設定の目的地";
+      } catch {
+        return "未設定の目的地";
+      }
+    }
+
+    function extractCoordinatesFromUrl(url) {
+      try {
+        const u = new URL(url);
+
+        // query: ?q=35.0,139.0
+        const q = u.searchParams.get("q");
+        if (q) {
+          const m = q.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+          if (m) {
+            return { lat: Number(m[1]), lng: Number(m[2]) };
+          }
+        }
+
+        // api style: ?destination=35.0,139.0
+        const destination = u.searchParams.get("destination");
+        if (destination) {
+          const m = destination.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+          if (m) {
+            return { lat: Number(m[1]), lng: Number(m[2]) };
+          }
+        }
+
+        // common maps URL: @lat,lng
+        const atMatch = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+        if (atMatch) {
+          return { lat: Number(atMatch[1]), lng: Number(atMatch[2]) };
+        }
+
+        return { lat: null, lng: null };
+      } catch {
+        return { lat: null, lng: null };
+      }
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) *
+          Math.cos(toRad(lat2)) *
+          Math.sin(dLon / 2) ** 2;
+
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function buildDirectionsUrl(destination, mode) {
+      const base = "https://www.google.com/maps/dir/?api=1";
+      const travelmode = mode;
+
+      let destinationParam = "";
+      if (destination.lat != null && destination.lng != null) {
+        destinationParam = `${destination.lat},${destination.lng}`;
+      } else {
+        destinationParam = destination.mapUrl;
+      }
+
+      if (currentLocation) {
+        const origin = `${currentLocation.lat},${currentLocation.lng}`;
+        return `${base}&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destinationParam)}&travelmode=${encodeURIComponent(travelmode)}`;
+      }
+
+      return `${base}&destination=${encodeURIComponent(destinationParam)}&travelmode=${encodeURIComponent(travelmode)}`;
+    }
+
+    function getModeLabel(mode) {
+      if (mode === "walking") return "徒歩";
+      if (mode === "transit") return "公共交通";
+      if (mode === "driving") return "車";
+      return mode;
+    }
+
+    function enrichDestination(destination) {
+      let straightDistanceKm = null;
+
+      if (
+        currentLocation &&
+        destination.lat != null &&
+        destination.lng != null
+      ) {
+        straightDistanceKm = haversineKm(
+          currentLocation.lat,
+          currentLocation.lng,
+          destination.lat,
+          destination.lng
+        );
+      }
+
+      return {
+        ...destination,
+        straightDistanceKm,
+        estimatedWalkingMinutes: estimateWalkingMinutesFromStraightDistance(straightDistanceKm),
+        estimatedDrivingMinutes: estimateDrivingMinutesFromStraightDistance(straightDistanceKm),
+      };
+    }
+
+    function render() {
+      const data = loadData();
+      const destinations = data.destinations.map(enrichDestination);
+
+      if (destinations.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty">
+            まだ目的地がありません。<br>
+            Google Mapsの共有URLを貼って追加してください。
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = destinations
+        .map((dest) => {
+          const canMeasure = dest.lat != null && dest.lng != null;
+          const distanceText = currentLocation
+            ? canMeasure
+              ? `直線距離：約 ${formatDistanceKm(dest.straightDistanceKm)}`
+              : "座標をURLから取得できず、距離を計算できません"
+            : "現在地未取得のため距離を表示できません";
+
+          const walkingText =
+            currentLocation && canMeasure && dest.estimatedWalkingMinutes != null
+              ? `参考値：約 ${dest.estimatedWalkingMinutes}分`
+              : "Google Mapsで確認";
+
+          const drivingText =
+            currentLocation && canMeasure && dest.estimatedDrivingMinutes != null
+              ? `参考値：約 ${dest.estimatedDrivingMinutes}分`
+              : "Google Mapsで確認";
+
+          return `
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="place-name">${escapeHtml(dest.name)}</h2>
+                  <div class="muted">追加日：${formatDateTime(dest.createdAt)}</div>
+                </div>
+                <button class="btn-danger" type="button" onclick="removeDestination('${dest.id}')">削除</button>
+              </div>
+
+              <div class="meta">
+                <div><strong>距離：</strong>${escapeHtml(distanceText)}</div>
+                <div><strong>最終更新：</strong>${formatDateTime(dest.lastUpdatedAt)}</div>
+                <div>
+                  <a class="inline-link" href="${escapeAttribute(dest.mapUrl)}" target="_blank" rel="noopener noreferrer">
+                    もとのGoogle Maps URLを開く
+                  </a>
+                </div>
+              </div>
+
+              <div class="mode-list">
+                <div class="mode-row">
+                  <div>
+                    <div class="mode-title">徒歩</div>
+                    <div class="mode-note">${escapeHtml(walkingText)}</div>
+                  </div>
+                  <button class="btn-secondary" type="button" onclick="openRoute('${dest.id}', 'walking')">開く</button>
+                </div>
+
+                <div class="mode-row">
+                  <div>
+                    <div class="mode-title">公共交通</div>
+                    <div class="mode-note">Google Mapsで確認</div>
+                  </div>
+                  <button class="btn-secondary" type="button" onclick="openRoute('${dest.id}', 'transit')">開く</button>
+                </div>
+
+                <div class="mode-row">
+                  <div>
+                    <div class="mode-title">車</div>
+                    <div class="mode-note">${escapeHtml(drivingText)}</div>
+                  </div>
+                  <button class="btn-secondary" type="button" onclick="openRoute('${dest.id}', 'driving')">開く</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeAttribute(str) {
+      return escapeHtml(str);
+    }
+
+    function setLocationStatus(message, type = "") {
+      locationStatusEl.textContent = message;
+      locationStatusEl.className = "status";
+      if (type) {
+        locationStatusEl.classList.add(type);
+      }
+    }
+
+    function addDestination() {
+      const data = loadData();
+      const currentCount = data.destinations.length;
+
+      if (currentCount >= MAX_DESTINATIONS) {
+        alert(`目的地は最大${MAX_DESTINATIONS}件までです。不要なものを削除してください。`);
+        return;
+      }
+
+      const rawUrl = mapUrlInput.value.trim();
+      const customName = placeNameInput.value.trim();
+
+      if (!rawUrl) {
+        alert("Google Maps共有URLを入力してください。");
+        return;
+      }
+
+      if (!isGoogleMapsUrl(rawUrl)) {
+        alert("Google Maps系のURLを入力してください。");
+        return;
+      }
+
+      const coords = extractCoordinatesFromUrl(rawUrl);
+      const guessedName = guessNameFromUrl(rawUrl);
+
+      const destination = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        name: customName || guessedName,
+        mapUrl: rawUrl,
+        lat: coords.lat,
+        lng: coords.lng,
+        createdAt: new Date().toISOString(),
+        lastUpdatedAt: new Date().toISOString(),
+      };
+
+      data.destinations.unshift(destination);
+      saveData(data);
+
+      placeNameInput.value = "";
+      mapUrlInput.value = "";
+
+      render();
+    }
+
+    function removeDestination(id) {
+      const data = loadData();
+      const target = data.destinations.find((d) => d.id === id);
+      if (!target) return;
+
+      const ok = confirm(`「${target.name}」を削除しますか？`);
+      if (!ok) return;
+
+      data.destinations = data.destinations.filter((d) => d.id !== id);
+      saveData(data);
+      render();
+    }
+
+    function openRoute(id, mode) {
+      const data = loadData();
+      const destination = data.destinations.find((d) => d.id === id);
+      if (!destination) return;
+
+      const url = buildDirectionsUrl(destination, mode);
+      window.open(url, "_blank", "noopener,noreferrer");
+
+      destination.lastUpdatedAt = new Date().toISOString();
+      saveData(data);
+      render();
+    }
+
+    async function getCurrentLocation() {
+      if (!("geolocation" in navigator)) {
+        setLocationStatus("このブラウザは位置情報取得に対応していません。", "warn");
+        return;
+      }
+
+      setLocationStatus("現在地を取得しています…");
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          currentLocation = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          };
+          setLocationStatus(
+            `現在地取得済み：${currentLocation.lat.toFixed(5)}, ${currentLocation.lng.toFixed(5)}`,
+            "ok"
+          );
+          touchAllDestinations();
+          render();
+        },
+        (error) => {
+          console.error(error);
+          let msg = "現在地の取得に失敗しました。";
+          if (error.code === 1) msg = "位置情報の使用が許可されていません。";
+          if (error.code === 2) msg = "位置情報を取得できませんでした。";
+          if (error.code === 3) msg = "位置情報の取得がタイムアウトしました。";
+          setLocationStatus(msg, "warn");
+          render();
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 60000,
+        }
+      );
+    }
+
+    function touchAllDestinations() {
+      const data = loadData();
+      data.destinations = data.destinations.map((d) => ({
+        ...d,
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      saveData(data);
+    }
+
+    addBtn.addEventListener("click", addDestination);
+    getLocationBtn.addEventListener("click", getCurrentLocation);
+    refreshBtn.addEventListener("click", () => {
+      render();
+    });
+
+    window.removeDestination = removeDestination;
+    window.openRoute = openRoute;
+
+    render();
+    getCurrentLocation();
+  </script>
+</body>
+</html>
